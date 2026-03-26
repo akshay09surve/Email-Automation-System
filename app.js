@@ -26,23 +26,3 @@ async function StartServer() {
 if (require.main == module) {
     StartServer()
 }
-// // import OpenAI from 'openai';
-// const OpenAI = require('openai')
-// require('dotenv').config();
-
-// const client = new OpenAI({
-//     apiKey: process.env.GROQ_OPENAI_API_KEY,
-//     baseURL: "https://api.groq.com/openai/v1",
-// })
-
-// const callOpenAi = async () => {
-//     const response = await client.responses.create({
-//         model: "openai/gpt-oss-20b",
-//         input: "Explain the importance of fast language models in one line",
-//     });
-//     console.log(response.output_text);
-// }
-
-
-
-// callOpenAi()

@@ -13,11 +13,11 @@ async function connectMongoDB(dbName='') {
     try {
         client = new MongoClient(uri)
         console.log('MongoDB connected successfully.')
-        if (dbName) {
-            client = client.db(dbName)
-        } else {
-            client = client.db()
-        }
+        // if (dbName) {
+        //     client = client.db(dbName)
+        // } else {
+        //     client = client.db()
+        // }
         return true
     } catch (err) {
         console.error("MongoDB connection error:", err);
@@ -25,10 +25,10 @@ async function connectMongoDB(dbName='') {
     }
 }
 
-function getDBclient() {
+async function getDBclient() {
     if (!client) {
-        console.error("DB not initialized. Call connectMongoDB first.");
-        return false
+        client = await connectMongoDB()
+        return client
     }
     return client;
 }

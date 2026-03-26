@@ -1,4 +1,4 @@
-const { readMail } = require("./FecthEmailService");
+const { readMail } = require("./Email/FecthEmailService");
 
 async function fetchEmailTimer() {
     try {
