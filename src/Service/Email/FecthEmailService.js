@@ -1,21 +1,23 @@
-const imaps = require('imap-simple');
 const { convert } = require('html-to-text');
-const { READ_MAIL_CONFIG } = require('../../../config');
+const { IMAP_SEARCH_CONFIG } = require('../../../config');
 const { simpleParser } = require('mailparser');
-const getPromptData = require('../Prompt/PromptManager');
+const {getPromptData, replaceDynamicValues} = require('../Prompt/PromptManager');
 const callOpenAi = require('../LLM/LLMservice');
+const createCaseID = require('../DBService/CaseService');
+const sendEmailResponse = require('./SendEmailService');
+const { getIMAPClient } = require('../../Infra/IMAP/imapService');
 
 const readMail = async () => {
     try {
-        const connection = await imaps.connect(READ_MAIL_CONFIG);
-        console.log('CONNECTION SUCCESSFUL', new Date().toString());
+        const connection = await getIMAPClient()
         const box = await connection.openBox('INBOX');
-        const searchCriteria = ['UNSEEN',['FROM', 'belinda.soansYXFtdGVjaG5vbG9naWVzLmNvbQ==@naukri.com']];
+        const searchCriteria = ['UNSEEN',['FROM', IMAP_SEARCH_CONFIG]];
         const fetchOptions = {
           bodies: ['HEADER', 'TEXT',''],
           markSeen: false,
         };
         const results = await connection.search(searchCriteria, fetchOptions);
+        let emailPrompt = await getPromptData()
         results.map(async (item) => {
             const all = item.parts.find(part => part.which === '');
             const raw = all.body;
@@ -35,13 +37,16 @@ const readMail = async () => {
                 date: parsed?.date
             }
             console.log(JSON.stringify(emailMetaData));
-            let emailPrompt = await getPromptData()
+            emailPrompt = replaceDynamicValues(emailPrompt?.data,emailText,'CUSTOMERMESSAGE')
             let response = await callOpenAi(emailPrompt)
 
-            if (response && response?.result) {
-                console.log(response?.result)
+            if (response && response?.success && response?.data) {
+                console.log(response?.data)
+                let caseCreateResponse = await createCaseID(response?.data)
+                if (caseCreateResponse.success && caseCreateResponse.data) {
+                    await sendEmailResponse(emailId, response?.data?.suggested_response)
+                }
             }
-
         });
         // connection.end();
     } catch (error) {

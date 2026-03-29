@@ -1,7 +1,8 @@
 const { MongoClient } = require('mongodb');
+const { MONGODB_URL } = require('../../../config');
 require('dotenv').config()
 
-const uri = process.env.MONGODB_URL;
+const uri = MONGODB_URL;
 
 let client;
 

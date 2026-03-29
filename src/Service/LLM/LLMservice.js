@@ -10,7 +10,8 @@ const callOpenAi = async (promptToLLM) => {
             model: "openai/gpt-oss-20b",
             input: `${promptToLLM}`,
         });
-        return {success: true, data:response}
+        
+        return {success: true, data:JSON.parse(response.output_text)}
     } catch (error) {
         return {success: false, data: false}
     }
